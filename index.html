@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Easy Cooking — Tu cocina, organizada</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍳</text></svg>">
+<style>
+  :root{
+    --bg:#0d0b09;
+    --surface:#16120e;
+    --surface2:#1f1913;
+    --border:#2e261c;
+    --border-soft:#241d15;
+    --text:#f2ead9;
+    --muted:#a8977f;
+    --accent:#e8a15c;
+    --accent-soft:rgba(232,161,92,.14);
+    --green:#8fb573;
+    --green-soft:rgba(143,181,115,.14);
+    --red:#d97b6c;
+    --radius:16px;
+    --font-display:Georgia,'Times New Roman',serif;
+    --font-body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    line-height:1.6;
+    min-height:100vh;
+    background-image:radial-gradient(ellipse 80% 50% at 50% -20%,rgba(232,161,92,.07),transparent);
+  }
+
+  /* ===== Header ===== */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(13,11,9,.85);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .header-inner{
+    max-width:1150px;margin:0 auto;padding:14px 20px;
+    display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  }
+  .logo{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:1.35rem;letter-spacing:.3px}
+  .logo .pan{font-size:1.6rem}
+  .logo b{color:var(--accent);font-weight:normal;font-style:italic}
+  nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{
+    background:none;border:none;color:var(--muted);cursor:pointer;
+    padding:8px 13px;border-radius:10px;font-size:.91rem;font-family:var(--font-body);
+    white-space:nowrap;transition:all .2s;
+  }
+  nav button:hover{color:var(--text);background:var(--surface2)}
+  nav button.active{color:var(--accent);background:var(--accent-soft)}
+
+  main{max-width:1150px;margin:0 auto;padding:28px 20px 80px}
+  section{display:none;animation:fadein .35s ease}
+  section.visible{display:block}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  h1{font-family:var(--font-display);font-size:clamp(1.7rem,4vw,2.4rem);font-weight:normal;margin-bottom:6px}
+  h2{font-family:var(--font-display);font-size:1.5rem;font-weight:normal;margin-bottom:4px}
+  h3{font-family:var(--font-display);font-size:1.15rem;font-weight:normal}
+  .sub{color:var(--muted);margin-bottom:26px;max-width:680px}
+
+  /* ===== Hero (Inicio) ===== */
+  .hero{
+    display:grid;grid-template-columns:1fr auto;gap:30px;align-items:center;
+    background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);
+    border:1px solid var(--border);border-radius:24px;padding:36px;margin-bottom:24px;
+    position:relative;overflow:hidden;
+  }
+  .hero::after{
+    content:'';position:absolute;right:-60px;top:-60px;width:300px;height:300px;
+    background:radial-gradient(circle,rgba(232,161,92,.12),transparent 70%);pointer-events:none;
+  }
+  .hero .greet{color:var(--accent);font-size:.85rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:8px}
+  .hero .dish-name{font-family:var(--font-display);font-size:clamp(1.5rem,3.5vw,2.1rem);margin-bottom:10px}
+  .hero .dish-meta{color:var(--muted);font-size:.95rem;margin-bottom:20px}
+  .plate{
+    width:195px;height:195px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#2c241a,#161009 75%);
+    border:6px solid #23180e;
+    box-shadow:0 20px 50px rgba(0,0,0,.55),inset 0 0 30px rgba(232,161,92,.08);
+    display:flex;align-items:center;justify-content:center;font-size:5.2rem;
+    animation:float 5s ease-in-out infinite;overflow:hidden;position:relative;z-index:1;
+  }
+  .plate img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+  /* ===== Flujo de 5 pasos (las reglas) ===== */
+  .flow{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:24px;
+  }
+  .flow-step{
+    background:var(--surface);border:1px solid var(--border);border-radius:14px;
+    padding:14px 16px;cursor:pointer;transition:all .2s;position:relative;
+  }
+  .flow-step:hover{border-color:var(--accent);transform:translateY(-2px)}
+  .flow-step .n{
+    font-family:var(--font-display);color:var(--accent);font-size:.8rem;
+    letter-spacing:1px;margin-bottom:4px;
+  }
+  .flow-step .t{font-size:.88rem}
+  .flow-step .e{font-size:1.4rem;margin-bottom:4px;display:block}
+
+  /* ===== Cards / grids ===== */
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:24px}
+  .stat{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px 20px;
+  }
+  .stat .num{font-family:var(--font-display);font-size:1.9rem;color:var(--accent)}
+  .stat .lbl{color:var(--muted);font-size:.85rem}
+  .stat.ok .num{color:var(--green)}
+
+  .auto-banner{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:20px 24px;margin-bottom:24px;
+  }
+  .auto-banner h3{margin-bottom:12px;color:var(--accent)}
+  .auto-banner ul{list-style:none;display:grid;gap:8px}
+  .auto-banner li{color:var(--muted);font-size:.93rem;padding-left:26px;position:relative}
+  .auto-banner li::before{content:'✦';position:absolute;left:4px;color:var(--accent)}
+  .auto-banner li b{color:var(--text)}
+
+  /* ===== Buttons ===== */
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--accent);color:#1c1206;border:none;cursor:pointer;
+    padding:11px 20px;border-radius:12px;font-size:.93rem;font-weight:600;font-family:var(--font-body);
+    transition:all .2s;
+  }
+  .btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--border)}
+  .btn.ghost:hover{background:var(--accent-soft)}
+  .btn.green{background:var(--green);color:#141b0d}
+  .btn.small{padding:7px 14px;font-size:.85rem}
+  .btn.danger{background:transparent;color:var(--red);border:1px solid var(--border)}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+
+  .badge-quick{
+    display:inline-flex;align-items:center;gap:4px;
+    background:var(--green-soft);color:var(--green);
+    padding:2px 9px;border-radius:20px;font-size:.75rem;white-space:nowrap;
+  }
+
+  /* ===== Menú semanal ===== */
+  .week-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .day-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px;transition:border-color .2s;
+  }
+  .day-card.today{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 8px 24px rgba(232,161,92,.08)}
+  .day-card .day-name{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+  .day-card .day-name b{font-family:var(--font-display);font-weight:normal;font-size:1.05rem}
+  .day-card .today-tag{font-size:.7rem;color:var(--accent);text-transform:uppercase;letter-spacing:1px}
+  .day-card .dish-emoji{font-size:2.3rem;text-align:center;margin:6px 0 2px;min-height:44px}
+  .day-card .dish-time{text-align:center;font-size:.78rem;color:var(--muted);min-height:22px;margin-bottom:8px}
+  .day-card select{
+    width:100%;background:var(--surface2);color:var(--text);
+    border:1px solid var(--border);border-radius:10px;padding:9px 10px;font-size:.86rem;
+    font-family:var(--font-body);cursor:pointer;
+  }
+  .day-card select:focus{outline:none;border-color:var(--accent)}
+  .menu-resumen{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:16px 22px;margin-bottom:20px;display:flex;gap:24px;flex-wrap:wrap;
+    color:var(--muted);font-size:.9rem;
+  }
+  .menu-resumen b{color:var(--accent);font-family:var(--font-display);font-size:1.15rem;font-weight:normal}
+
+  /* ===== Recetario ===== */
+  .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;align-items:center}
+  .filter-bar button{
+    background:var(--surface);border:1px solid var(--border);color:var(--muted);cursor:pointer;
+    padding:8px 16px;border-radius:20px;font-size:.87rem;font-family:var(--font-body);transition:all .2s;
+  }
+  .filter-bar button:hover{color:var(--text)}
+  .filter-bar button.active{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+  .filter-bar input{
+    background:var(--surface);border:1px solid var(--border);color:var(--text);
+    padding:8px 16px;border-radius:20px;font-size:.87rem;font-family:var(--font-body);
+    flex:1;min-width:160px;
+  }
+  .filter-bar input:focus{outline:none;border-color:var(--accent)}
+
+  .recipes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+  .recipe-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+  }
+  .recipe-card:hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .recipe-card .r-visual{
+    height:120px;display:flex;align-items:center;justify-content:center;font-size:3rem;
+    background:linear-gradient(160deg,var(--surface2),var(--surface));
+    border-bottom:1px solid var(--border-soft);
+  }
+  .recipe-card .r-visual img{width:100%;height:100%;object-fit:cover}
+  .recipe-card .r-body{padding:16px 18px 18px}
+  .recipe-card h3{margin-bottom:6px}
+  .recipe-card .meta{color:var(--muted);font-size:.82rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .fav-star{
+    position:absolute;top:10px;right:10px;z-index:2;
+    background:rgba(13,11,9,.65);border:1px solid var(--border);border-radius:10px;
+    width:36px;height:36px;cursor:pointer;font-size:1.05rem;color:var(--muted);
+    transition:all .2s;backdrop-filter:blur(4px);
+  }
+  .fav-star:hover{transform:scale(1.12)}
+  .fav-star.on{color:#f5c452;border-color:#f5c452}
+
+  /* ===== Despensa ===== */
+  .pantry-add{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+  .pantry-add input{
+    flex:1;min-width:200px;background:var(--surface);border:1px solid var(--border);
+    color:var(--text);padding:11px 16px;border-radius:12px;font-size:.93rem;font-family:var(--font-body);
+  }
+  .pantry-add input:focus{outline:none;border-color:var(--accent)}
+  .pantry-chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:28px}
+  .chip{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    padding:8px 8px 8px 16px;font-size:.9rem;
+  }
+  .chip button{
+    background:var(--surface2);border:none;color:var(--muted);cursor:pointer;
+    width:24px;height:24px;border-radius:50%;font-size:.75rem;line-height:1;
+  }
+  .chip button:hover{color:var(--red)}
+  .chip.sug{cursor:pointer;color:var(--muted);border-style:dashed;padding:8px 16px;transition:all .2s}
+  .chip.sug:hover{color:var(--green);border-color:var(--green)}
+
+  /* ===== Lista de compras ===== */
+  .shop-summary{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:18px 22px;margin-bottom:20px;
+  }
+  .shop-summary .big{font-family:var(--font-display);font-size:1.6rem;color:var(--accent)}
+  .shop-list{display:grid;gap:8px;margin-bottom:24px}
+  .shop-item{
+    display:flex;align-items:center;gap:14px;
+    background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;
+    padding:12px 16px;cursor:pointer;transition:all .15s;
+  }
+  .shop-item:hover{border-color:var(--border)}
+  .shop-item.have{opacity:.45}
+  .shop-item.have .name{text-decoration:line-through}
+  .shop-item .check{
+    width:22px;height:22px;border-radius:7px;border:2px solid var(--border);flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#141b0d;
+    transition:all .15s;
+  }
+  .shop-item.have .check{background:var(--green);border-color:var(--green)}
+  .shop-item .qty{margin-left:auto;color:var(--muted);font-size:.85rem;white-space:nowrap}
+  .shop-item .used-in{color:var(--muted);font-size:.78rem}
+  .delivery-links{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .delivery-links a{
+    color:var(--accent);text-decoration:none;border:1px solid var(--border);
+    padding:9px 16px;border-radius:12px;font-size:.88rem;transition:all .2s;
+  }
+  .delivery-links a:hover{background:var(--accent-soft);border-color:var(--accent)}
+  .empty-msg{
+    text-align:center;padding:50px 20px;color:var(--muted);
+    background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);
+  }
+  .empty-msg .e{font-size:2.6rem;display:block;margin-bottom:12px}
+
+  /* ===== Progreso ===== */
+  .goals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:28px}
+  .goal-card{
+    background:linear-gradient(135deg,var(--surface),var(--surface2));
+    border:1px solid var(--border);border-radius:20px;padding:26px;
+  }
+  .goal-card.done{border-color:var(--green)}
+  .goal-card .big-num{font-family:var(--font-display);font-size:2.4rem;margin-top:6px}
+  .goal-card .big-num small{font-size:1rem;color:var(--muted);font-family:var(--font-body)}
+  .progress-track{height:13px;background:var(--surface2);border-radius:20px;overflow:hidden;margin:16px 0 10px;border:1px solid var(--border-soft)}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#f0c088);border-radius:20px;transition:width .6s ease;min-width:0}
+  .goal-card.done .progress-fill{background:linear-gradient(90deg,var(--green),#b3d69a)}
+  .goal-msg{color:var(--muted);font-size:.9rem}
+  .history{display:grid;gap:8px}
+  .history-item{
+    display:flex;align-items:center;gap:14px;
+    background:var(--surface);border:1px solid var(--border-soft);border-radius:12px;padding:12px 16px;
+  }
+  .history-item .h-emoji{font-size:1.5rem}
+  .history-item .h-date{margin-left:auto;color:var(--muted);font-size:.83rem;white-space:nowrap}
+
+  /* ===== Modal ===== */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+    display:none;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow-y:auto;
+  }
+  .modal-overlay.open{display:flex}
+  .modal{
+    background:var(--surface);border:1px solid var(--border);border-radius:20px;
+    max-width:640px;width:100%;padding:30px;animation:fadein .25s ease;margin:auto 0;
+  }
+  .modal .close-x{
+    float:right;background:var(--surface2);border:1px solid var(--border);color:var(--muted);
+    width:34px;height:34px;border-radius:10px;cursor:pointer;font-size:1rem;
+  }
+  .modal .close-x:hover{color:var(--text)}
+  .modal .m-emoji{font-size:3rem;margin-bottom:8px}
+  .modal .m-meta{color:var(--muted);font-size:.9rem;margin-bottom:16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .modal .m-photo{
+    width:100%;max-height:280px;object-fit:cover;border-radius:14px;margin-bottom:16px;
+    border:1px solid var(--border);
+  }
+  .modal h4{
+    font-family:var(--font-display);font-weight:normal;color:var(--accent);
+    margin:22px 0 10px;font-size:1.05rem;letter-spacing:.5px;
+  }
+  .modal ul,.modal ol{padding-left:22px;display:grid;gap:6px;color:#ddd2be;font-size:.94rem}
+  .keypoints{list-style:none;padding-left:0!important}
+  .keypoints li{
+    background:var(--accent-soft);border-left:3px solid var(--accent);
+    padding:9px 14px;border-radius:0 10px 10px 0;font-size:.9rem;
+  }
+  .modal textarea,.modal input,.modal select{
+    width:100%;background:var(--surface2);color:var(--text);border:1px solid var(--border);
+    border-radius:10px;padding:11px 13px;font-size:.92rem;font-family:var(--font-body);resize:vertical;
+  }
+  .modal textarea:focus,.modal input:focus{outline:none;border-color:var(--accent)}
+  .modal label{display:block;color:var(--muted);font-size:.83rem;margin:14px 0 6px}
+  .modal .m-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  /* ===== Toast ===== */
+  #toast{
+    position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);
+    background:var(--surface2);border:1px solid var(--accent);color:var(--text);
+    padding:13px 24px;border-radius:14px;font-size:.92rem;z-index:200;
+    transition:transform .3s ease;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw;text-align:center;
+  }
+  #toast.show{transform:translateX(-50%) translateY(0)}
+
+  @media(max-width:640px){
+    .hero{grid-template-columns:1fr;text-align:center;padding:28px 22px}
+    .plate{margin:0 auto;width:150px;height:150px;font-size:4rem}
+    .form-row{grid-template-columns:1fr}
+    .hero>div:first-child{display:flex;flex-direction:column;align-items:center}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo"><span class="pan">🍳</span> Easy <b>Cooking</b></div>
+    <nav id="nav">
+      <button data-tab="inicio" class="active">Inicio</button>
+      <button data-tab="menu">Menú semanal</button>
+      <button data-tab="recetas">Recetario</button>
+      <button data-tab="despensa">Mi despensa</button>
+      <button data-tab="compras">Faltantes</button>
+      <button data-tab="progreso">Progreso</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ INICIO ============ -->
+  <section id="inicio" class="visible">
+    <div class="hero">
+      <div>
+        <div class="greet" id="greet">Buenos días</div>
+        <div class="dish-name" id="hero-dish">Bienvenida a tu cocina</div>
+        <div class="dish-meta" id="hero-meta">Planea tu semana y Easy Cooking se encarga del resto.</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap" id="hero-actions"></div>
+      </div>
+      <div class="plate" id="hero-plate">🍲</div>
+    </div>
+
+    <div class="flow">
+      <div class="flow-step" onclick="mostrarTab('menu')">
+        <span class="e">📋</span><div class="n">PASO 1</div><div class="t">Arma el menú de la semana</div>
+      </div>
+      <div class="flow-step" onclick="mostrarTab('despensa')">
+        <span class="e">🏠</span><div class="n">PASO 2</div><div class="t">Revisa alacena y refri</div>
+      </div>
+      <div class="flow-step" onclick="mostrarTab('compras')">
+        <span class="e">🛒</span><div class="n">PASO 3</div><div class="t">Pide los faltantes a casa</div>
+      </div>
+      <div class="flow-step" onclick="mostrarTab('recetas')">
+        <span class="e">🧼</span><div class="n">PASO 4</div><div class="t">Limpia y prepara ingredientes</div>
+      </div>
+      <div class="flow-step" onclick="mostrarTab('recetas')">
+        <span class="e">👩‍🍳</span><div class="n">PASO 5</div><div class="t">¡A cocinar y emplatar!</div>
+      </div>
+    </div>
+
+    <div class="stats-row" id="home-stats"></div>
+
+    <div class="auto-banner">
+      <h3>✨ Lo que Easy Cooking hace solo, sin que se lo pidas</h3>
+      <ul>
+        <li><b>Arma tu recetario</b> con medidas precisas, fotos de tus platillos y tus favoritos siempre a la mano.</li>
+        <li><b>Genera la lista de faltantes</b> cruzando tu menú semanal con lo que ya tienes en la despensa.</li>
+        <li><b>Memoriza los puntos clave</b> y tus anotaciones de cada receta, para que siempre salga igual de rico.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ MENÚ SEMANAL ============ -->
+  <section id="menu">
+    <h1>Menú de la semana</h1>
+    <p class="sub">Tu meta: un menú variado con platillos de máximo 45 minutos. Elige una receta para cada día y la lista de faltantes se arma sola.</p>
+    <div class="toolbar">
+      <button class="btn" onclick="generarMenu(false)">✨ Generar menú variado</button>
+      <button class="btn green" onclick="generarMenu(true)">⚡ Menú rápido (≤ 45 min)</button>
+      <button class="btn ghost" onclick="limpiarMenu()">Limpiar semana</button>
+    </div>
+    <div class="menu-resumen" id="menu-resumen"></div>
+    <div class="week-grid" id="week-grid"></div>
+  </section>
+
+  <!-- ============ RECETARIO ============ -->
+  <section id="recetas">
+    <h1>Tu recetario</h1>
+    <p class="sub">Cada receta guarda sus medidas precisas, puntos clave, tus anotaciones y la foto de tu platillo. Marca con ⭐ tus favoritos.</p>
+    <div class="toolbar">
+      <button class="btn" onclick="abrirNuevaReceta()">＋ Nueva receta</button>
+    </div>
+    <div class="filter-bar">
+      <button class="active" data-f="todos" onclick="filtrar('todos')">Todas</button>
+      <button data-f="fav" onclick="filtrar('fav')">⭐ Favoritas</button>
+      <button data-f="rapidas" onclick="filtrar('rapidas')">⚡ Rápidas (≤45 min)</button>
+      <input id="busqueda" placeholder="🔍 Buscar receta..." oninput="renderRecetas()">
+    </div>
+    <div class="recipes-grid" id="recipes-grid"></div>
+  </section>
+
+  <!-- ============ DESPENSA ============ -->
+  <section id="despensa">
+    <h1>Mi despensa</h1>
+    <p class="sub">Registra lo que tienes en la alacena y el refrigerador. Easy Cooking lo recuerda por ti y lo descuenta automáticamente de la lista de compras.</p>
+    <div class="pantry-add">
+      <input id="pantry-input" placeholder="Ej. Arroz, aceite de oliva, jitomate..." onkeydown="if(event.key==='Enter')agregarDespensa()">
+      <button class="btn" onclick="agregarDespensa()">＋ Ya lo tengo</button>
+    </div>
+    <div class="pantry-chips" id="pantry-chips"></div>
+    <div id="pantry-sugerencias"></div>
+  </section>
+
+  <!-- ============ COMPRAS ============ -->
+  <section id="compras">
+    <h1>Lista de faltantes</h1>
+    <p class="sub">Generada automáticamente: los ingredientes de tu menú menos lo que ya tienes en la despensa. Pídelos y que lleguen a tu casa.</p>
+    <div id="shop-content"></div>
+  </section>
+
+  <!-- ============ PROGRESO ============ -->
+  <section id="progreso">
+    <h1>Mi progreso</h1>
+    <p class="sub">Tus métricas: un menú semanal variado y platillos de máximo 45 minutos de preparación.</p>
+    <div class="goals-grid" id="goal-area"></div>
+    <h2 style="margin:26px 0 12px">Historial de cocina</h2>
+    <div class="history" id="history"></div>
+  </section>
+
+</main>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)cerrarModal()">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<input type="file" id="foto-input" accept="image/*" style="display:none" onchange="fotoSeleccionada(this)">
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   EASY COOKING v2 — estado y datos base
+============================================================ */
+const DIAS = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const META_MIN = 45;
+const STORAGE_KEY = 'easyCooking_v2';
+
+const RECETAS_BASE = [
+  {id:'r1',nombre:'Tinga de pollo',emoji:'🌮',tiempo:45,porciones:4,
+   ingredientes:[['Pechuga de pollo','500 g'],['Jitomate','4 pzas'],['Cebolla','2 pzas'],['Chile chipotle en adobo','2-3 pzas'],['Ajo','2 dientes'],['Tostadas','8 pzas'],['Crema','1 taza'],['Queso fresco','200 g']],
+   pasos:['Cuece la pechuga con ajo y un trozo de cebolla, luego deshébrala.','Licúa el jitomate con el chipotle y un poco del caldo.','Sofríe la cebolla fileteada, agrega la salsa y deja hervir.','Incorpora el pollo deshebrado y cocina 10 minutos a fuego bajo.','Sirve sobre tostadas con crema y queso fresco, cuidando la presentación.'],
+   puntosClave:['Agrega el chipotle poco a poco y prueba el picor antes de añadir más.','Guarda el caldo del pollo: sirve para la sopa o el arroz del día siguiente.']},
+  {id:'r2',nombre:'Enchiladas verdes',emoji:'🫔',tiempo:50,porciones:4,
+   ingredientes:[['Tortillas','12 pzas'],['Tomate verde','500 g'],['Chile serrano','2 pzas'],['Pollo deshebrado','300 g'],['Crema','1 taza'],['Queso fresco','150 g'],['Cebolla','1 pza'],['Cilantro','1 manojo']],
+   pasos:['Cuece los tomates con el chile serrano y licúalos con cilantro y sal.','Sazona la salsa en una olla con un poquito de aceite, 8 minutos.','Pasa las tortillas por aceite caliente muy brevemente.','Rellena con pollo, enrolla y baña con la salsa verde.','Corona con crema, queso y aros de cebolla.'],
+   puntosClave:['Si la salsa pica mucho, un pellizco de azúcar la equilibra.','No dejes las tortillas mucho tiempo en el aceite o se endurecen.']},
+  {id:'r3',nombre:'Sopa de lentejas',emoji:'🥣',tiempo:40,porciones:6,
+   ingredientes:[['Lentejas','250 g'],['Zanahoria','2 pzas'],['Papa','1 pza'],['Jitomate','2 pzas'],['Cebolla','1/2 pza'],['Ajo','1 diente'],['Caldo de verduras','1.5 L']],
+   pasos:['Enjuaga las lentejas bajo el chorro de agua.','Licúa el jitomate con cebolla y ajo, y sazónalo en la olla.','Agrega las lentejas, el caldo, la zanahoria y la papa en cubitos.','Cocina a fuego medio 30 minutos, hasta que las lentejas estén suaves.'],
+   puntosClave:['No agregues sal al inicio: las lentejas quedan más suaves si la pones al final.']},
+  {id:'r4',nombre:'Pescado empapelado',emoji:'🐟',tiempo:35,porciones:4,
+   ingredientes:[['Filete de pescado','4 pzas'],['Limón','2 pzas'],['Jitomate','2 pzas'],['Cebolla','1/2 pza'],['Chile güero','2 pzas'],['Mantequilla','60 g'],['Papel aluminio','1 rollo']],
+   pasos:['Coloca cada filete sobre un cuadro de papel aluminio.','Ponle encima jitomate, cebolla, chile güero, mantequilla y limón.','Cierra el paquetito doblando bien los bordes.','Hornea o pon a la plancha 15-18 minutos y sirve en su papel.'],
+   puntosClave:['El paquete debe quedar bien sellado para que el vapor cocine el pescado.','Cocido perfecto: la carne se separa en láminas con el tenedor.']},
+  {id:'r5',nombre:'Pollo a la plancha con verduras',emoji:'🍗',tiempo:30,porciones:4,
+   ingredientes:[['Pechuga aplanada','4 pzas'],['Calabacita','2 pzas'],['Brócoli','1 pza'],['Zanahoria','2 pzas'],['Aceite de oliva','3 cdas'],['Limón','1 pza'],['Hierbas finas','al gusto']],
+   pasos:['Marina las pechugas con aceite, limón, sal y hierbas 15 minutos.','Corta las verduras en trozos parejos para que se cuezan igual.','Asa las pechugas 4-5 minutos por lado en sartén bien caliente.','Saltea las verduras en la misma sartén y sirve todo junto.'],
+   puntosClave:['No muevas la pechuga hasta que se despegue sola: así se dora bien.','Las verduras al dente conservan más vitaminas: comida balanceada.']},
+  {id:'r6',nombre:'Chiles rellenos',emoji:'🌶️',tiempo:70,porciones:4,
+   ingredientes:[['Chile poblano','6 pzas'],['Queso Oaxaca','400 g'],['Huevo','4 pzas'],['Harina','1/2 taza'],['Jitomate','5 pzas'],['Cebolla','1/2 pza'],['Caldo de pollo','2 tazas']],
+   pasos:['Asa los chiles hasta que la piel se queme pareja y súdalos en una bolsa.','Pélalos con cuidado, ábrelos y quita las semillas sin romperlos.','Rellénalos de queso y ciérralos con un palillo.','Bate las claras a punto de turrón, agrega las yemas, capea y fríe.','Prepara el caldillo de jitomate y sirve los chiles bañados en él.'],
+   puntosClave:['Receta difícil: el secreto es sudar bien los chiles para pelarlos fácil.','Enharina los chiles antes de capear para que el huevo no se resbale.']},
+  {id:'r7',nombre:'Arroz a la mexicana',emoji:'🍚',tiempo:35,porciones:6,
+   ingredientes:[['Arroz','2 tazas'],['Jitomate','3 pzas'],['Cebolla','1/4 pza'],['Ajo','1 diente'],['Zanahoria','1 pza'],['Chícharos','1/2 taza'],['Caldo de pollo','4 tazas']],
+   pasos:['Enjuaga el arroz hasta que el agua salga clara y escúrrelo.','Fríe el arroz hasta que suene como arenita y se vea doradito.','Agrega el jitomate licuado con cebolla y ajo; deja sazonar.','Añade el caldo, la zanahoria y los chícharos; tapa y cocina 18 minutos sin destapar.'],
+   puntosClave:['Regla de oro: no destapes ni muevas el arroz mientras se cuece.']},
+  {id:'r8',nombre:'Ensalada fresca de atún',emoji:'🥗',tiempo:15,porciones:4,
+   ingredientes:[['Atún en agua','3 latas'],['Lechuga','1 pza'],['Jitomate','2 pzas'],['Aguacate','2 pzas'],['Elote amarillo','1 taza'],['Limón','2 pzas'],['Aceite de oliva','2 cdas']],
+   pasos:['Lava y desinfecta muy bien la lechuga y el jitomate.','Trocea todos los ingredientes en una ensaladera grande.','Escurre el atún y agrégalo junto con el elote.','Adereza con limón, aceite de oliva, sal y pimienta.'],
+   puntosClave:['Agrega el aguacate al final para que no se bata.','Ideal para días con poco tiempo: cero estufa, cero sartenes que lavar.']},
+  {id:'r9',nombre:'Quesadillas de champiñones',emoji:'🧀',tiempo:20,porciones:4,
+   ingredientes:[['Tortillas','8 pzas'],['Champiñones','400 g'],['Queso Oaxaca','300 g'],['Epazote','4 hojas'],['Cebolla','1/2 pza'],['Ajo','1 diente']],
+   pasos:['Lava y filetea los champiñones.','Sofríelos con cebolla, ajo y epazote hasta que suelten su jugo.','Rellena las tortillas con queso y champiñones.','Dóralas en el comal por ambos lados hasta que gratine el queso.'],
+   puntosClave:['Cocina los champiñones a fuego alto para que no queden aguados.','Fáciles y rápidas: perfectas para que ayuden los niños, con supervisión.']},
+  {id:'r10',nombre:'Pasta integral con verduras',emoji:'🍝',tiempo:25,porciones:4,
+   ingredientes:[['Pasta integral','400 g'],['Calabacita','1 pza'],['Pimiento','1 pza'],['Jitomate cherry','1 taza'],['Ajo','2 dientes'],['Aceite de oliva','3 cdas'],['Queso parmesano','al gusto']],
+   pasos:['Cuece la pasta en agua con sal según el paquete.','Saltea el ajo y las verduras en aceite de oliva 5 minutos.','Mezcla la pasta escurrida con las verduras.','Sirve con parmesano y un chorrito de aceite de oliva.'],
+   puntosClave:['Reserva una taza del agua de cocción: ayuda a ligar la salsa.','Pasta al dente: pruébala un minuto antes de lo que dice el paquete.']}
+];
+
+/* ---------- estado ---------- */
+let state = cargar();
+
+function cargar(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && Array.isArray(s.recetas)) return s;
+    }
+  }catch(e){}
+  return {
+    recetas: JSON.parse(JSON.stringify(RECETAS_BASE)),
+    notas: {},        // anotaciones por receta id
+    fotos: {},        // foto (dataURL) por receta id
+    favoritos: [],    // ids de recetas favoritas
+    menu: [null,null,null,null,null,null,null],
+    despensa: [],     // ingredientes que ya tienes en casa
+    cocinados: []     // {fecha, recetaId, nombre, emoji}
+  };
+}
+function guardar(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ toast('⚠️ Espacio de guardado lleno. Prueba quitando alguna foto.'); }
+}
+
+/* ---------- utilidades ---------- */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function norm(s){ return String(s).toLowerCase().trim(); }
+function hoyISO(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function diaHoyIdx(){ return (new Date().getDay()+6)%7; } // 0 = lunes
+function lunesDeEstaSemana(){ const d=new Date(); d.setDate(d.getDate()-diaHoyIdx()); d.setHours(0,0,0,0); return d; }
+function recetaPorId(id){ return state.recetas.find(r=>r.id===id) || null; }
+function esFavorita(id){ return state.favoritos.includes(id); }
+function enDespensa(nombre){ return state.despensa.some(d=>norm(d)===norm(nombre)); }
+function fechaBonita(iso){
+  const [y,m,d] = iso.split('-').map(Number);
+  return new Date(y, m-1, d).toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+}
+
+let toastTimer=null;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+/* ---------- navegación ---------- */
+document.getElementById('nav').addEventListener('click',e=>{
+  const btn=e.target.closest('button'); if(!btn)return;
+  mostrarTab(btn.dataset.tab);
+});
+function mostrarTab(tab){
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('visible',s.id===tab));
+  window.scrollTo({top:0});
+}
+
+/* ============================================================
+   MÉTRICAS
+============================================================ */
+function menuRecetas(){ return state.menu.map(id=>recetaPorId(id)).filter(Boolean); }
+function variedadMenu(){ return new Set(state.menu.filter(Boolean)).size; }
+function tiempoPromedioMenu(){
+  const ts = menuRecetas().map(r=>r.tiempo);
+  if(!ts.length) return null;
+  return Math.round(ts.reduce((a,b)=>a+b,0)/ts.length);
+}
+function faltantesActuales(){
+  return listaIngredientes().filter(i=>!enDespensa(i.nombre));
+}
+
+/* ============================================================
+   INICIO
+============================================================ */
+function renderInicio(){
+  const h = new Date().getHours();
+  document.getElementById('greet').textContent =
+    h<12 ? 'Buenos días, chef' : h<19 ? 'Buenas tardes, chef' : 'Buenas noches, chef';
+
+  const idx = diaHoyIdx();
+  const receta = recetaPorId(state.menu[idx]);
+  const plate = document.getElementById('hero-plate');
+  const acts = document.getElementById('hero-actions');
+
+  if(receta){
+    document.getElementById('hero-dish').textContent = receta.nombre;
+    document.getElementById('hero-meta').textContent =
+      `Platillo de hoy · ${DIAS[idx]} · ⏱ ${receta.tiempo} min · 🍽 ${receta.porciones} porciones`;
+    plate.innerHTML = state.fotos[receta.id]
+      ? `<img src="${state.fotos[receta.id]}" alt="${esc(receta.nombre)}">`
+      : receta.emoji;
+    acts.innerHTML =
+      `<button class="btn" onclick="abrirReceta('${receta.id}')">Ver receta</button>
+       <button class="btn green" onclick="marcarCocinado('${receta.id}')">✓ ¡Lo cociné hoy!</button>`;
+  }else{
+    document.getElementById('hero-dish').textContent = 'Aún no hay platillo para hoy';
+    document.getElementById('hero-meta').textContent = 'Genera tu menú semanal y aquí verás el platillo del día.';
+    plate.innerHTML = '🍲';
+    acts.innerHTML = `<button class="btn" onclick="mostrarTab('menu')">Planear mi semana</button>`;
+  }
+
+  const prom = tiempoPromedioMenu();
+  const faltantes = faltantesActuales().length;
+  const planeados = state.menu.filter(Boolean).length;
+  document.getElementById('home-stats').innerHTML = `
+    <div class="stat"><div class="num">${planeados} / 7</div><div class="lbl">días planeados en el menú</div></div>
+    <div class="stat ${prom!==null&&prom<=META_MIN?'ok':''}">
+      <div class="num">${prom!==null?prom+' min':'—'}</div>
+      <div class="lbl">preparación promedio (meta ≤ ${META_MIN})</div>
+    </div>
+    <div class="stat"><div class="num">${faltantes}</div><div class="lbl">ingredientes faltantes por pedir</div></div>
+    <div class="stat"><div class="num">${state.despensa.length}</div><div class="lbl">ingredientes en tu despensa</div></div>`;
+}
+
+/* ============================================================
+   MENÚ SEMANAL
+============================================================ */
+function renderMenu(){
+  const grid = document.getElementById('week-grid');
+  const hoy = diaHoyIdx();
+  grid.innerHTML = state.menu.map((rid,i)=>{
+    const r = recetaPorId(rid);
+    const opts = state.recetas
+      .map(x=>`<option value="${x.id}" ${x.id===rid?'selected':''}>${x.emoji} ${esc(x.nombre)} · ${x.tiempo} min</option>`)
+      .join('');
+    return `
+    <div class="day-card ${i===hoy?'today':''}">
+      <div class="day-name"><b>${DIAS[i]}</b>${i===hoy?'<span class="today-tag">Hoy</span>':''}</div>
+      <div class="dish-emoji">${r ? r.emoji : '·'}</div>
+      <div class="dish-time">${r ? (r.tiempo<=META_MIN?`<span class="badge-quick">⚡ ${r.tiempo} min</span>`:`⏱ ${r.tiempo} min`) : ''}</div>
+      <select onchange="asignarDia(${i}, this.value)">
+        <option value="">— Sin platillo —</option>${opts}
+      </select>
+    </div>`;
+  }).join('');
+
+  const variedad = variedadMenu();
+  const prom = tiempoPromedioMenu();
+  const planeados = state.menu.filter(Boolean).length;
+  document.getElementById('menu-resumen').innerHTML = planeados
+    ? `<span><b>${variedad}</b> platillos diferentes</span>
+       <span><b>${prom} min</b> de preparación promedio ${prom<=META_MIN?'✅ dentro de tu meta':'· intenta bajar de '+META_MIN+' min'}</span>
+       <span><b>${faltantesActuales().length}</b> faltantes en la lista</span>`
+    : `<span>Elige tus platillos o usa <b>✨ Generar</b> para que Easy Cooking te proponga la semana.</span>`;
+}
+function asignarDia(i, rid){
+  state.menu[i] = rid || null;
+  guardar(); renderAll();
+  if(rid) toast('Menú actualizado. Tu lista de faltantes ya se ajustó sola ✨');
+}
+function generarMenu(soloRapidos){
+  let pool = soloRapidos ? state.recetas.filter(r=>r.tiempo<=META_MIN) : [...state.recetas];
+  if(!pool.length) pool = [...state.recetas];
+  pool = pool.sort(()=>Math.random()-0.5);
+  state.menu = DIAS.map((_,i)=> pool[i % pool.length].id);
+  guardar(); renderAll();
+  toast(soloRapidos
+    ? '⚡ Menú rápido listo: todos los platillos en 45 min o menos.'
+    : 'Menú variado listo 🎉 Ajústalo a tu gusto: la lista de faltantes ya está armada.');
+}
+function limpiarMenu(){
+  state.menu = [null,null,null,null,null,null,null];
+  guardar(); renderAll();
+}
+
+/* ============================================================
+   RECETARIO
+============================================================ */
+let filtroActivo = 'todos';
+function filtrar(f){
+  filtroActivo = f;
+  document.querySelectorAll('.filter-bar button').forEach(b=>b.classList.toggle('active',b.dataset.f===f));
+  renderRecetas();
+}
+function renderRecetas(){
+  const q = norm(document.getElementById('busqueda').value||'');
+  let lista = state.recetas;
+  if(filtroActivo==='fav') lista = lista.filter(r=>esFavorita(r.id));
+  if(filtroActivo==='rapidas') lista = lista.filter(r=>r.tiempo<=META_MIN);
+  if(q) lista = lista.filter(r=>norm(r.nombre).includes(q));
+
+  const grid = document.getElementById('recipes-grid');
+  if(!lista.length){
+    grid.innerHTML = `<div class="empty-msg" style="grid-column:1/-1"><span class="e">🍽️</span>No hay recetas que coincidan.</div>`;
+    return;
+  }
+  grid.innerHTML = lista.map(r=>{
+    const foto = state.fotos[r.id];
+    const tieneNota = (state.notas[r.id]||'').trim().length>0;
+    return `
+    <div class="recipe-card" onclick="abrirReceta('${r.id}')">
+      <button class="fav-star ${esFavorita(r.id)?'on':''}" title="Favorita"
+        onclick="event.stopPropagation();toggleFavorito('${r.id}')">${esFavorita(r.id)?'★':'☆'}</button>
+      <div class="r-visual">${foto?`<img src="${foto}" alt="${esc(r.nombre)}">`:r.emoji}</div>
+      <div class="r-body">
+        <h3>${esc(r.nombre)}</h3>
+        <div class="meta">
+          ${r.tiempo<=META_MIN?`<span class="badge-quick">⚡ ${r.tiempo} min</span>`:`<span>⏱ ${r.tiempo} min</span>`}
+          <span>🍽 ${r.porciones}</span>
+          ${tieneNota?'<span>📝</span>':''}
+          ${foto?'<span>📷</span>':''}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function toggleFavorito(id){
+  const i = state.favoritos.indexOf(id);
+  if(i>=0) state.favoritos.splice(i,1); else state.favoritos.push(id);
+  guardar(); renderRecetas();
+}
+
+let recetaAbierta = null;
+function abrirReceta(id){
+  const r = recetaPorId(id); if(!r) return;
+  recetaAbierta = id;
+  const nota = state.notas[id] || '';
+  const foto = state.fotos[id];
+  const html = `
+    <button class="close-x" onclick="cerrarModal()">✕</button>
+    <div class="m-emoji">${r.emoji}</div>
+    <h2>${esc(r.nombre)}</h2>
+    <div class="m-meta">
+      ${r.tiempo<=META_MIN?`<span class="badge-quick">⚡ Lista en ${r.tiempo} min</span>`:`<span>⏱ ${r.tiempo} min</span>`}
+      <span>🍽 ${r.porciones} porciones</span>
+      <button class="btn small ghost" onclick="toggleFavorito('${r.id}');abrirReceta('${r.id}')">${esFavorita(id)?'★ Favorita':'☆ Marcar favorita'}</button>
+    </div>
+
+    ${foto?`<img class="m-photo" src="${foto}" alt="${esc(r.nombre)}">`:''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn small ghost" onclick="document.getElementById('foto-input').click()">📷 ${foto?'Cambiar foto de mi platillo':'Agregar foto de mi platillo'}</button>
+      ${foto?`<button class="btn small danger" onclick="quitarFoto('${r.id}')">Quitar foto</button>`:''}
+    </div>
+
+    <h4>🛒 Ingredientes con medidas precisas</h4>
+    <ul>${r.ingredientes.map(i=>`<li>${esc(i[0])} — <span style="color:var(--muted)">${esc(i[1])}</span></li>`).join('')}</ul>
+
+    <h4>👩‍🍳 Paso a paso</h4>
+    <ol>${r.pasos.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>
+
+    ${r.puntosClave && r.puntosClave.length ? `
+    <h4>⭐ Puntos clave que Easy Cooking recuerda por ti</h4>
+    <ul class="keypoints">${r.puntosClave.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+
+    <h4>📝 Tus anotaciones</h4>
+    <textarea id="nota-receta" rows="3" placeholder="Ej. Con 2 chipotles queda perfecto para los niños; la próxima vez duplicar la salsa...">${esc(nota)}</textarea>
+
+    <div class="m-actions">
+      <button class="btn green" onclick="marcarCocinado('${r.id}')">✓ ¡Lo cociné hoy!</button>
+      <button class="btn ghost" onclick="guardarNota('${r.id}')">💾 Guardar anotación</button>
+      ${r.esCustom ? `<button class="btn danger" onclick="borrarReceta('${r.id}')">Eliminar receta</button>`:''}
+    </div>`;
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function guardarNota(id){
+  state.notas[id] = document.getElementById('nota-receta').value;
+  guardar(); renderRecetas();
+  toast('Anotación guardada. La recordaré la próxima vez 📖');
+}
+function borrarReceta(id){
+  if(!confirm('¿Eliminar esta receta de tu recetario?')) return;
+  state.recetas = state.recetas.filter(r=>r.id!==id);
+  state.menu = state.menu.map(rid=>rid===id?null:rid);
+  delete state.notas[id]; delete state.fotos[id];
+  state.favoritos = state.favoritos.filter(f=>f!==id);
+  guardar(); cerrarModal(); renderAll();
+  toast('Receta eliminada.');
+}
+
+/* ---------- fotos ---------- */
+function fotoSeleccionada(input){
+  const file = input.files && input.files[0];
+  input.value = '';
+  if(!file || !recetaAbierta) return;
+  const fr = new FileReader();
+  fr.onload = e=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const max = 800;
+      let w = img.width, h = img.height;
+      if(w > max){ h = Math.round(h*max/w); w = max; }
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      state.fotos[recetaAbierta] = c.toDataURL('image/jpeg',0.72);
+      guardar(); abrirReceta(recetaAbierta); renderRecetas(); renderInicio();
+      toast('📷 Foto de tu platillo guardada. ¡Se ve delicioso!');
+    };
+    img.src = e.target.result;
+  };
+  fr.readAsDataURL(file);
+}
+function quitarFoto(id){
+  delete state.fotos[id];
+  guardar(); abrirReceta(id); renderRecetas(); renderInicio();
+}
+
+/* ---------- nueva receta ---------- */
+function abrirNuevaReceta(){
+  recetaAbierta = null;
+  const html = `
+    <button class="close-x" onclick="cerrarModal()">✕</button>
+    <h2>Nueva receta</h2>
+    <p style="color:var(--muted);font-size:.9rem">Guárdala con sus medidas precisas para que siempre salga igual.</p>
+    <div class="form-row">
+      <div><label>Nombre del platillo</label><input id="f-nombre" placeholder="Ej. Mole de la abuela"></div>
+      <div><label>Emoji</label><input id="f-emoji" placeholder="🍛" maxlength="4"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Tiempo (minutos)</label><input id="f-tiempo" type="number" min="1" value="30"></div>
+      <div><label>Porciones</label><input id="f-porciones" type="number" min="1" value="4"></div>
+    </div>
+    <label>Ingredientes — uno por línea, formato: ingrediente | cantidad</label>
+    <textarea id="f-ingredientes" rows="5" placeholder="Pollo | 500 g&#10;Jitomate | 3 pzas"></textarea>
+    <label>Pasos — uno por línea</label>
+    <textarea id="f-pasos" rows="5" placeholder="Lava y desinfecta los ingredientes...&#10;Sofríe la cebolla..."></textarea>
+    <label>Puntos clave (opcional) — uno por línea</label>
+    <textarea id="f-puntos" rows="2" placeholder="No destapar la olla los primeros 20 min"></textarea>
+    <div class="m-actions">
+      <button class="btn" onclick="crearReceta()">Guardar en mi recetario</button>
+      <button class="btn ghost" onclick="cerrarModal()">Cancelar</button>
+    </div>`;
+  document.getElementById('modal-content').innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function crearReceta(){
+  const nombre = document.getElementById('f-nombre').value.trim();
+  if(!nombre){ toast('Ponle nombre a tu platillo 🍽'); return; }
+  const lineas = t => document.getElementById(t).value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const ingredientes = lineas('f-ingredientes').map(l=>{
+    const [n,c] = l.split('|').map(x=>x.trim());
+    return [n || l, c || 'al gusto'];
+  });
+  if(!ingredientes.length){ toast('Agrega al menos un ingrediente'); return; }
+  const nueva = {
+    id:'c'+Date.now(),
+    nombre,
+    emoji: document.getElementById('f-emoji').value.trim() || '🍽️',
+    tiempo: parseInt(document.getElementById('f-tiempo').value)||30,
+    porciones: parseInt(document.getElementById('f-porciones').value)||4,
+    ingredientes,
+    pasos: lineas('f-pasos'),
+    puntosClave: lineas('f-puntos'),
+    esCustom:true
+  };
+  state.recetas.push(nueva);
+  guardar(); cerrarModal(); renderAll();
+  toast(`"${nombre}" guardada en tu recetario 📖 Ábrela para agregarle foto.`);
+}
+
+function cerrarModal(){ document.getElementById('modal-overlay').classList.remove('open'); recetaAbierta=null; }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') cerrarModal(); });
+
+/* ============================================================
+   DESPENSA
+============================================================ */
+function agregarDespensa(){
+  const inp = document.getElementById('pantry-input');
+  const val = inp.value.trim();
+  if(!val) return;
+  val.split(',').map(x=>x.trim()).filter(Boolean).forEach(item=>{
+    if(!enDespensa(item)) state.despensa.push(item);
+  });
+  inp.value='';
+  guardar(); renderAll();
+  toast('Guardado en tu despensa 🏠 Lo recordaré al armar la lista de compras.');
+}
+function quitarDespensa(i){
+  state.despensa.splice(i,1);
+  guardar(); renderAll();
+}
+function agregarDespensaNombre(nombre){
+  if(!enDespensa(nombre)) state.despensa.push(nombre);
+  guardar(); renderAll();
+  toast(`"${nombre}" anotado en tu despensa ✓`);
+}
+function renderDespensa(){
+  const chips = document.getElementById('pantry-chips');
+  if(!state.despensa.length){
+    chips.innerHTML = `<div class="empty-msg" style="width:100%"><span class="e">🏠</span>Tu despensa está vacía.<br>Anota lo que ya tienes en la alacena y el refrigerador.</div>`;
+  }else{
+    chips.innerHTML = state.despensa.map((d,i)=>`
+      <span class="chip">${esc(d)}<button onclick="quitarDespensa(${i})" title="Ya se acabó">✕</button></span>`).join('');
+  }
+
+  const sugerencias = listaIngredientes().filter(i=>!enDespensa(i.nombre)).slice(0,12);
+  const cont = document.getElementById('pantry-sugerencias');
+  cont.innerHTML = sugerencias.length ? `
+    <h3 style="margin-bottom:6px">¿Ya tienes alguno de estos en casa?</h3>
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:14px">Son ingredientes de tu menú de esta semana. Tócalos si ya los tienes y saldrán de la lista de compras.</p>
+    <div class="pantry-chips">
+      ${sugerencias.map(s=>`<span class="chip sug" onclick="agregarDespensaNombre('${esc(s.nombre).replace(/'/g,"\\'")}')">＋ ${esc(s.nombre)}</span>`).join('')}
+    </div>` : '';
+}
+
+/* ============================================================
+   LISTA DE COMPRAS (automática: menú − despensa)
+============================================================ */
+function listaIngredientes(){
+  const mapa = new Map();
+  state.menu.forEach((rid)=>{
+    const r = recetaPorId(rid); if(!r) return;
+    r.ingredientes.forEach(([nombre,cant])=>{
+      const clave = norm(nombre);
+      if(!mapa.has(clave)) mapa.set(clave,{clave,nombre,cantidades:[],recetas:new Set()});
+      const item = mapa.get(clave);
+      item.cantidades.push(cant);
+      item.recetas.add(r.nombre);
+    });
+  });
+  return [...mapa.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+}
+
+let _shopItems = [];
+function renderCompras(){
+  const cont = document.getElementById('shop-content');
+  _shopItems = listaIngredientes();
+
+  if(!_shopItems.length){
+    cont.innerHTML = `
+      <div class="empty-msg">
+        <span class="e">🧺</span>
+        Tu lista se genera sola a partir del menú semanal.<br>
+        <button class="btn" style="margin-top:16px" onclick="mostrarTab('menu')">Planear mi menú</button>
+      </div>`;
+    return;
+  }
+
+  const faltan = _shopItems.filter(i=>!enDespensa(i.nombre));
+  cont.innerHTML = `
+    <div class="shop-summary">
+      <span class="big">${faltan.length}</span>
+      <span>faltante${faltan.length===1?'':'s'} de ${_shopItems.length} ingredientes del menú</span>
+      <span style="margin-left:auto;color:var(--muted);font-size:.85rem">✨ menú − tu despensa, en automático</span>
+    </div>
+    <div class="shop-list">
+      ${_shopItems.map((i,idx)=>{
+        const tiene = enDespensa(i.nombre);
+        return `
+        <div class="shop-item ${tiene?'have':''}" onclick="toggleShop(${idx})">
+          <span class="check">${tiene?'✓':''}</span>
+          <span>
+            <span class="name">${esc(i.nombre)}</span><br>
+            <span class="used-in">para: ${esc([...i.recetas].join(', '))}</span>
+          </span>
+          <span class="qty">${esc(i.cantidades.join(' + '))}</span>
+        </div>`;
+      }).join('')}
+    </div>
+    ${faltan.length?`
+    <div class="toolbar">
+      <button class="btn ghost" onclick="marcarTodoComprado()">🛍️ Ya compré todo → pasar a mi despensa</button>
+    </div>`:''}
+    <h3 style="margin-bottom:12px">🛵 Pide tus faltantes a domicilio</h3>
+    <p style="color:var(--muted);font-size:.88rem;margin-bottom:14px">Al elegir una tienda, tu lista de faltantes se copia sola: solo pégala en el buscador o compártela.</p>
+    <div class="toolbar">
+      <button class="btn" onclick="copiarLista()">📋 Copiar lista de faltantes</button>
+      <button class="btn green" onclick="enviarWhatsApp()">💬 Enviar por WhatsApp</button>
+    </div>
+    <div class="delivery-links">
+      <a href="https://super.walmart.com.mx" target="_blank" onclick="copiarLista(true)">Walmart en línea</a>
+      <a href="https://www.rappi.com.mx" target="_blank" onclick="copiarLista(true)">Rappi</a>
+      <a href="https://justo.mx" target="_blank" onclick="copiarLista(true)">Jüsto</a>
+      <a href="https://www.lacomer.com.mx" target="_blank" onclick="copiarLista(true)">La Comer</a>
+    </div>`;
+}
+function toggleShop(idx){
+  const item = _shopItems[idx]; if(!item) return;
+  const i = state.despensa.findIndex(d=>norm(d)===item.clave);
+  if(i>=0) state.despensa.splice(i,1); else state.despensa.push(item.nombre);
+  guardar(); renderCompras(); renderInicio(); renderDespensa(); renderMenu();
+}
+function marcarTodoComprado(){
+  const faltan = faltantesActuales();
+  faltan.forEach(i=>state.despensa.push(i.nombre));
+  guardar(); renderAll();
+  toast(`🛍️ ${faltan.length} ingredientes pasaron a tu despensa. ¡Todo listo para cocinar!`);
+}
+function textoFaltantes(){
+  const faltan = faltantesActuales();
+  if(!faltan.length) return null;
+  return '🛒 Lista de faltantes — Easy Cooking\n\n' +
+    faltan.map(i=>`• ${i.nombre} (${i.cantidades.join(' + ')})`).join('\n') +
+    '\n\n✨ Generada automáticamente: mi menú semanal menos mi despensa';
+}
+function copiarLista(silencioso){
+  const txt = textoFaltantes();
+  if(!txt){ toast('¡No tienes faltantes! Todo listo para cocinar 🎉'); return; }
+  const done = ()=> toast(silencioso ? 'Tu lista de faltantes va copiada 📋' : 'Lista copiada 📋 Pégala donde la necesites.');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>copiarFallback(txt,done));
+  }else copiarFallback(txt,done);
+}
+function copiarFallback(txt,done){
+  const ta=document.createElement('textarea');
+  ta.value=txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast('No se pudo copiar automáticamente'); }
+  document.body.removeChild(ta);
+}
+function enviarWhatsApp(){
+  const txt = textoFaltantes();
+  if(!txt){ toast('¡No tienes faltantes! Todo listo para cocinar 🎉'); return; }
+  window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+}
+
+/* ============================================================
+   PROGRESO
+============================================================ */
+function marcarCocinado(id){
+  const r = recetaPorId(id); if(!r) return;
+  const hoy = hoyISO();
+  if(state.cocinados.some(c=>c.fecha===hoy && c.recetaId===id)){
+    toast('Ese platillo ya está registrado hoy 😉'); return;
+  }
+  state.cocinados.unshift({fecha:hoy, recetaId:id, nombre:r.nombre, emoji:r.emoji});
+  guardar(); cerrarModal(); renderAll();
+  toast(`✓ "${r.nombre}" registrado. ¡Buen provecho, chef!`);
+}
+function cocinadosEstaSemana(){
+  const lunes = lunesDeEstaSemana();
+  return state.cocinados.filter(c=>{
+    const [y,m,d]=c.fecha.split('-').map(Number);
+    return new Date(y,m-1,d) >= lunes;
+  });
+}
+
+function renderProgreso(){
+  const planeados = state.menu.filter(Boolean).length;
+  const variedad = variedadMenu();
+  const prom = tiempoPromedioMenu();
+  const rapidos = menuRecetas().filter(r=>r.tiempo<=META_MIN).length;
+  const cocinadosSem = cocinadosEstaSemana().length;
+
+  const metaVariedad = planeados===7 && variedad>=5;
+  const metaTiempo = prom!==null && prom<=META_MIN;
+
+  document.getElementById('goal-area').innerHTML = `
+    <div class="goal-card ${metaVariedad?'done':''}">
+      <h3>${metaVariedad?'🏆':'🎯'} Menú semanal variado</h3>
+      <div class="big-num">${variedad} <small>platillos diferentes · ${planeados}/7 días planeados</small></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.round(planeados/7*100)}%"></div></div>
+      <div class="goal-msg">${
+        metaVariedad ? '¡Semana completa y variada! Comida balanceada para toda la familia 👏'
+        : planeados<7 ? 'Completa los 7 días del menú para cumplir esta meta.'
+        : 'Semana completa. Cambia platillos repetidos para más variedad.'
+      }</div>
+    </div>
+    <div class="goal-card ${metaTiempo?'done':''}">
+      <h3>${metaTiempo?'🏆':'⚡'} Preparación en ≤ ${META_MIN} min</h3>
+      <div class="big-num">${prom!==null?prom:'—'} <small>min promedio · ${rapidos} de ${planeados} platillos son rápidos</small></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${prom!==null?Math.min(100,Math.round(META_MIN/prom*100)):0}%"></div></div>
+      <div class="goal-msg">${
+        prom===null ? 'Planea tu menú para medir el tiempo de preparación.'
+        : metaTiempo ? 'Menús fáciles pero ricos: dentro de tu meta de tiempo 💪'
+        : 'Prueba el botón "⚡ Menú rápido" para bajar el promedio.'
+      }</div>
+    </div>
+    <div class="goal-card ${cocinadosSem>0?'done':''}">
+      <h3>👩‍🍳 Cocinados esta semana</h3>
+      <div class="big-num">${cocinadosSem} <small>platillo${cocinadosSem===1?'':'s'} registrados</small></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.min(100,Math.round(cocinadosSem/7*100))}%"></div></div>
+      <div class="goal-msg">Marca "✓ ¡Lo cociné hoy!" en cada receta que prepares.</div>
+    </div>`;
+
+  const hist = document.getElementById('history');
+  if(!state.cocinados.length){
+    hist.innerHTML = `<div class="empty-msg"><span class="e">👩‍🍳</span>Aquí aparecerá cada platillo que cocines.<br>Abre una receta y marca <b>"¡Lo cociné hoy!"</b></div>`;
+    return;
+  }
+  hist.innerHTML = state.cocinados.slice(0,15).map(c=>`
+    <div class="history-item">
+      <span class="h-emoji">${c.emoji}</span>
+      <span>${esc(c.nombre)}</span>
+      <span class="h-date">${fechaBonita(c.fecha)}</span>
+    </div>`).join('');
+}
+
+/* ============================================================
+   RENDER GLOBAL
+============================================================ */
+function renderAll(){
+  renderInicio(); renderMenu(); renderRecetas(); renderDespensa(); renderCompras(); renderProgreso();
+}
+renderAll();
+</script>
+</body>
+</html>
